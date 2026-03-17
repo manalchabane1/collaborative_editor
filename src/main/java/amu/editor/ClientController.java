@@ -1,10 +1,23 @@
 package amu.editor;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.ListView;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TextField;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.PrintWriter;
+import java.net.Socket;
+import java.util.ArrayList;
+import java.util.List;
+
+
 public class ClientController {
+
+    private static final String HOST = "localhost";
+    private static final int Port = 1234;
 
     @FXML
     private ListView<String> listView;
@@ -15,9 +28,43 @@ public class ClientController {
     @FXML
     private MenuItem deleteLineMenuItem;
 
+    private Socket socket;
+    private PrintWriter out;
+    private BufferedReader in;
+
     @FXML
     public void initialize() {
+        try {
+            socket = new Socket(HOST, Port);
+            out = new PrintWriter(socket.getOutputStream(), true);
+            in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+        } catch (IOException e) {
+            System.err.println("Impossible de se connecter au serveur : " + e.getMessage());
+            return;
+        }
+
         handleRefresh(); // get last version of the document
+
+        new Thread(() -> {
+            try {
+                List<String> buffer = new ArrayList<>();
+                String line;
+                while ((line = in.readLine()) != null) {
+                    if(line.startsWith("LINE")) {
+                        // le contenu commence aprés la colonne ou l'index 6
+                        String content = line.substring(line.indexOf(' ', 5) + 1);
+                        buffer.add(content);
+                        } else if(line.equals("DONE")) {
+                    List<String> S = new ArrayList<>(buffer);
+                    Platform.runLater(() -> {
+                        listView.getItems().setAll(S);
+                    });
+                    buffer.clear();
+                }}
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }).start();
 
         // Activate "Delete Line" option when a line is selected
         listView.getSelectionModel().selectedItemProperty().addListener((observableValue, string, newValue) -> {
@@ -39,7 +86,7 @@ public class ClientController {
             // new line added below selected line
             listView.getItems().add(selectedIndex+1, "(New Line)");
         }
-        //TODO request server to add a new line
+        out.println("ADDL " + (selectedIndex + 1) + " (New Line)");
     }
 
     @FXML
@@ -48,7 +95,7 @@ public class ClientController {
         if (selectedIndex != -1) {
             listView.getItems().remove(selectedIndex);
         }
-        // TODO request server to remove line
+        out.println("RMVL " + (selectedIndex+1));
     }
 
     @FXML
@@ -57,22 +104,12 @@ public class ClientController {
         if (selectedIndex != -1) {
             listView.getItems().set(selectedIndex, textField.getText());
         }
-        // TODO request server to modify line
+        out.println("MDFL " + (selectedIndex + 1) + " " + textField.getText());
     }
 
     @FXML
     private void  handleRefresh() {
-        // TODO request server last version of the document
-        String[] textSample = { "FIRST WITCH  When shall we three meet again?\n",
-                "   In thunder, lightning, or in rain?\n",
-                "SECOND WITCH  When the hurly-burly’s done\n",
-                "   When the battle’s lost and won.\n",
-                "THIRD WITCH  That will be ere the set of sun\n"};
-        listView.getItems().clear();
-        for(String line : textSample){
-            listView.getItems().add(line);
-        }
+        out.println("GETD");
     }
-
-}
+    }
 

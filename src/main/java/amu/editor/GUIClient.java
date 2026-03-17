@@ -12,7 +12,7 @@ import java.net.URL;
 public class GUIClient extends javafx.application.Application{
     @Override
     public void start(Stage primaryStage) {
-        URL url = getClass().getResource("clientView.fxml");
+        URL url = getClass().getResource("/amu/editor/clientView.fxml");
         System.out.println("URL: " + url);
         FXMLLoader loader = new FXMLLoader(getClass().getResource("clientView.fxml"));
         Parent root = null;
