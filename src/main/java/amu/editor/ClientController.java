@@ -24,10 +24,8 @@ public class ClientController {
 
     @FXML
     private TextField textField;
-
     @FXML
     private MenuItem deleteLineMenuItem;
-
     private Socket socket;
     private PrintWriter out;
     private BufferedReader in;
@@ -49,7 +47,9 @@ public class ClientController {
             try {
                 List<String> buffer = new ArrayList<>();
                 String line;
+
                 while ((line = in.readLine()) != null) {
+                    // Task one
                     if(line.startsWith("LINE")) {
                         // le contenu commence aprés la colonne ou l'index 6
                         String content = line.substring(line.indexOf(' ', 5) + 1);
@@ -60,9 +60,45 @@ public class ClientController {
                         listView.getItems().setAll(S);
                     });
                     buffer.clear();
-                }}
+                    //tache 2 ajout d'une ligne recu depuis le serveur
+                } else if  (line.startsWith("ADDL")){
+                        String[] parts = line.split(" ", 3);
+                        int index = Integer.parseInt(parts[1]);
+                        String text = parts[2];
+
+                        System.out.println("Ajout reçu : ligne " + index);
+                        Platform.runLater(() -> {
+                            listView.getItems().add(index - 1, text);
+                        });
+                        //tache 2 suppression dune ligne
+                    } else if (line.startsWith("RMVL")){
+                        String[] parts = line.split(" ", 2);
+                        int index = Integer.parseInt(parts[1]);
+
+                        System.out.println("Ligne supprimée : " + index);
+                        Platform.runLater(() -> {
+                            if (index >= 1 && index <= listView.getItems().size()){
+                                listView.getItems().remove(index - 1);
+                            }
+                        });
+                        //task 2 modification d'une ligne recu
+                    } else if (line.startsWith("MDFL")){
+                        String[] parts = line.split(" ", 3);
+                        int index = Integer.parseInt(parts[1]);
+                        String text = parts[2];
+
+                        System.out.println("Ligne modifiée : " + index + " -> " + text);
+                        Platform.runLater(() -> {
+                            if (index >= 1 && index <= listView.getItems().size()){
+                                listView.getItems().set(index - 1, text);
+                            }
+                        });
+                    } else if (line.startsWith("ERRL")){
+                        System.err.println("Erreur serveur :" + line);
+                    }
+                }
         } catch (IOException e) {
-            throw new RuntimeException(e);
+                System.err.println("Connexion interrompue : " + e.getMessage());
         }
     }).start();
 
@@ -80,36 +116,55 @@ public class ClientController {
     @FXML
     private void handleAddLine() {
         int selectedIndex = listView.getSelectionModel().getSelectedIndex();
+        // tache 1
+//        if (selectedIndex == -1) {
+//            listView.getItems().add("(New Line)");
+//        } else {
+//            // new line added below selected line
+//            listView.getItems().add(selectedIndex+1, "(New Line)");
+//        }
+        // tache 2
+        int position;
         if (selectedIndex == -1) {
-            listView.getItems().add("(New Line)");
+            // ajout à la fin
+            position = listView.getItems().size() + 1;
         } else {
-            // new line added below selected line
-            listView.getItems().add(selectedIndex+1, "(New Line)");
+            // ajout juste en dessous de la ligne sélectionnée
+            position = selectedIndex + 2;
         }
-        out.println("ADDL " + (selectedIndex + 1) + " (New Line)");
+        // tache1
+//      out.println("ADDL " + (selectedIndex + 1) + " (New Line)");
+        //tache 2
+        out.println("ADDL " + position + " (New Line)");
     }
 
     @FXML
     private void handleDeleteLine() {
         int selectedIndex = listView.getSelectionModel().getSelectedIndex();
         if (selectedIndex != -1) {
-            listView.getItems().remove(selectedIndex);
+            //tache 1
+//            listView.getItems().remove(selectedIndex);
+            //tache 2
+            out.println("RMVL " + (selectedIndex + 1));
         }
-        out.println("RMVL " + (selectedIndex+1));
+//        out.println("RMVL " + (selectedIndex+1));
     }
 
     @FXML
     private void handleTextFieldUpdate() {
         int selectedIndex = listView.getSelectionModel().getSelectedIndex();
         if (selectedIndex != -1) {
-            listView.getItems().set(selectedIndex, textField.getText());
+            //tache 1
+//            listView.getItems().set(selectedIndex, textField.getText());
+            //tache2
+            out.println("MDFL " + (selectedIndex + 1) + " " + textField.getText());
         }
-        out.println("MDFL " + (selectedIndex + 1) + " " + textField.getText());
+//        out.println("MDFL " + (selectedIndex + 1) + " " + textField.getText());
     }
 
     @FXML
     private void  handleRefresh() {
         out.println("GETD");
     }
-    }
+}
 
