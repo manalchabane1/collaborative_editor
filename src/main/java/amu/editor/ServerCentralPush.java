@@ -14,12 +14,28 @@ public class ServerCentralPush {
     static List<String> document = Collections.synchronizedList(new ArrayList<>());
     // liste de clients connectés
     private static  List<ClientHandlerPush> clients = Collections.synchronizedList(new ArrayList<>());
+    // liste des serveurs connectés
+    private static List<ClientHandlerPush> peers = Collections.synchronizedList(new ArrayList<>());
 
     public static void main(String[] args) throws IOException {
-       // creation du serveur sur 1234
-        try(ServerSocket serverSocket = new ServerSocket(1234)) {
-            System.out.println("Serveur démarré sur le port : " + 1234);
+       // creation du serveur
+        int port = args.length > 0 ? Integer.parseInt(args[0]) : 1234;
+        try(ServerSocket serverSocket = new ServerSocket(port)) {
+            System.out.println("Serveur démarré sur le port : " + port);
             int ClientCount = 1;
+
+            // peer connexion
+            if (args.length == 3) {
+                String peerHost = args[1];
+                int peerPort = Integer.parseInt(args[2]);
+
+                Socket peerSocket = new Socket(peerHost, peerPort);
+                ClientHandlerPush peerHandler = new ClientHandlerPush(peerSocket);
+                addPeer(peerHandler);
+                peerHandler.sendMessage("CONNECT");
+                new Thread(peerHandler).start();
+                System.out.println("Connecté au pair : " + peerHost + ":" + peerPort);
+            }
 
             while(true) {
                 // accepter un client
@@ -35,6 +51,16 @@ public class ServerCentralPush {
         } catch (SocketException e) {
             System.out.println("Client déconnecté brutalement !");
         }
+    }
+
+    // ajouter un serveur
+    public static void addPeer(ClientHandlerPush peer) {
+        peers.add(peer);
+    }
+
+    // retirer un serveur quand il se déconnecte
+    public static void removePeer(ClientHandlerPush peer) {
+        peers.remove(peer);
     }
 
     // Retirer le client de la liste quand il se déconnecte
@@ -77,6 +103,22 @@ public class ServerCentralPush {
                 client.sendMessage("LINE " + (i + 1) + " " + document.get(i));
             }
             client.sendMessage("DONE");
+        }
+    }
+
+    // broadcast pour les clients et les serveurs
+    public static void broadcast(String message, ClientHandlerPush handler) {
+        synchronized (clients) {
+            for(ClientHandlerPush client : clients) {
+                    client.sendMessage(message);
+            }
+        }
+        synchronized (peers) {
+            for(ClientHandlerPush peer : peers) {
+                if(peer != handler) {
+                    peer.sendMessage(message);
+                }
+            }
         }
     }
 }

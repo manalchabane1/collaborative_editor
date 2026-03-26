@@ -53,7 +53,7 @@ public class ClientHandlerPush implements Runnable {
                                 ServerCentralPush.document.add(index - 1, parts[2]);
                             }
 
-                            ServerCentralPush.broadcastAddLine(index, parts[2]);
+                            ServerCentralPush.broadcast("ADDL " + index + " " + parts[2], this);
 
                         } catch (NumberFormatException e) {
                             sendMessage("ERRL index invalide");
@@ -77,7 +77,7 @@ public class ClientHandlerPush implements Runnable {
                                 ServerCentralPush.document.remove(index - 1);
                             }
 
-                            ServerCentralPush.broadcastRemoveLine(index);
+                            ServerCentralPush.broadcast("RMVL " + index, this);
                         }catch (NumberFormatException e){
                             sendMessage("ERRL index invalide");
                         }
@@ -99,11 +99,25 @@ public class ClientHandlerPush implements Runnable {
                                 ServerCentralPush.document.set(index - 1, parts[2]);
                             }
 
-                            ServerCentralPush.broadcastModifyLine(index, parts[2]);
+                             ServerCentralPush.broadcast("MDFL " + index + " " + parts[2], this);
                         } catch (NumberFormatException e){
                             sendMessage("ERRL index invalide");
                         }
                         break;
+
+                    case "CONNECT" :
+                        ServerCentralPush.removeClient(this);
+                        // c'est un serveur
+                        ServerCentralPush.addPeer(this);
+                        System.out.println("Serveur pair connecté");
+                        break;
+
+                    case "ERRL" :
+                        break;
+
+                    case "DONE" :
+                        break;
+
                     default:
                         sendMessage("ERRL commande inconnue");
                 }
