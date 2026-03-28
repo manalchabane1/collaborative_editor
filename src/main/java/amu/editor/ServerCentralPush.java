@@ -49,6 +49,7 @@ public class ServerCentralPush {
 
                 if(response.startsWith("PORT")) {
                     Port = Integer.parseInt(response.split(" ")[1]);
+                    lastPeerPort = Port;
                     System.out.println("Port assigné par le pair : " + Port);
                     break;
                 }
