@@ -1,6 +1,8 @@
 package amu.editor;
 
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.SocketException;
@@ -16,37 +18,62 @@ public class ServerCentralPush {
     private static  List<ClientHandlerPush> clients = Collections.synchronizedList(new ArrayList<>());
     // liste des serveurs connectés
     private static List<ClientHandlerPush> peers = Collections.synchronizedList(new ArrayList<>());
+    // le port du départ
+    public static int lastPeerPort = 1234;
 
     public static void main(String[] args) throws IOException {
        // creation du serveur
-        int port = args.length > 0 ? Integer.parseInt(args[0]) : 1234;
-        try(ServerSocket serverSocket = new ServerSocket(port)) {
-            System.out.println("Serveur démarré sur le port : " + port);
-            int ClientCount = 1;
+        int Port;
 
-            // peer connexion
-            if (args.length == 3) {
-                String peerHost = args[1];
-                int peerPort = Integer.parseInt(args[2]);
+        // si il n'y pas d'arguments on prend 1234
+        if(args.length == 0) {
+            Port = 1234;
+            startServer(Port);
+        } else if(args.length == 1) {
+            // port manuel
+            Port = Integer.parseInt(args[0]);
+            startServer(Port);
+        } else if(args.length == 2) {
+            // pair demande le peerHost et le port de host
+            String peerHost = args[0];
+            int peerPort = Integer.parseInt(args[1]);
 
-                Socket peerSocket = new Socket(peerHost, peerPort);
-                ClientHandlerPush peerHandler = new ClientHandlerPush(peerSocket);
-                addPeer(peerHandler);
-                peerHandler.sendMessage("CONNECT");
-                new Thread(peerHandler).start();
-                System.out.println("Connecté au pair : " + peerHost + ":" + peerPort);
+            Socket peerSocket = new Socket(peerHost, peerPort);
+            ClientHandlerPush peerHandler = new ClientHandlerPush(peerSocket);
+            peerHandler.sendMessage("CONNECT");
+            // lire le port assigné par le pair
+            BufferedReader read = new BufferedReader(new InputStreamReader(peerSocket.getInputStream()));
+            Port = -1;
+            String response;
+            while((response = read.readLine()) != null) {
+
+                if(response.startsWith("PORT")) {
+                    Port = Integer.parseInt(response.split(" ")[1]);
+                    System.out.println("Port assigné par le pair : " + Port);
+                    break;
+                }
             }
+            addPeer(peerHandler);
+            new Thread(peerHandler).start();
+            System.out.println("Connecté au pair : " + peerHost + ":" + peerPort);
+            startServer(Port);
+        }
+        }
 
-            while(true) {
-                // accepter un client
+    private static void startServer(int port) throws IOException {
+        try (ServerSocket serverSocket = new ServerSocket(port)) {
+            System.out.println("Serveur démarré sur le port : " + port);
+            int clientCount = 1;
+
+            while (true) {
                 Socket clientSoc = serverSocket.accept();
-                System.out.println("Client " + ClientCount + " connecté: " + clientSoc.getInetAddress() + " sur le port " + clientSoc.getPort());
+                System.out.println("Client " + clientCount + " connecté: " + clientSoc.getInetAddress() + " sur le port " + clientSoc.getPort());
 
                 ClientHandlerPush handler = new ClientHandlerPush(clientSoc);
                 clients.add(handler);
                 new Thread(handler).start();
 
-                ClientCount++;
+                clientCount++;
             }
         } catch (SocketException e) {
             System.out.println("Client déconnecté brutalement !");
@@ -120,6 +147,11 @@ public class ServerCentralPush {
                 }
             }
         }
+    }
+
+    // pour récuperer le port du prochain serveur connecté
+    public static int getNextPeerPort() {
+        return ++lastPeerPort;
     }
 }
 

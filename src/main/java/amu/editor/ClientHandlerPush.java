@@ -109,6 +109,8 @@ public class ClientHandlerPush implements Runnable {
                         ServerCentralPush.removeClient(this);
                         // c'est un serveur
                         ServerCentralPush.addPeer(this);
+                        int nextPort = ServerCentralPush.getNextPeerPort();
+                        sendMessage("PORT "+ nextPort);
                         System.out.println("Serveur pair connecté");
                         break;
 

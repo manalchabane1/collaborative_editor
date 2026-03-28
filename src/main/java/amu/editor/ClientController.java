@@ -17,7 +17,7 @@ import java.util.List;
 public class ClientController {
 
     private static final String HOST = "localhost";
-    private static final int Port = 1234;
+    private static final int DEFAULT_PORT = Integer.parseInt(System.getProperty("port", "1234"));
 
     @FXML
     private ListView<String> listView;
@@ -33,9 +33,10 @@ public class ClientController {
     @FXML
     public void initialize() {
         try {
-            socket = new Socket(HOST, Port);
+            socket = new Socket(HOST, DEFAULT_PORT);
             out = new PrintWriter(socket.getOutputStream(), true);
             in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+            System.out.println("Connecté au serveur :" + DEFAULT_PORT);
         } catch (IOException e) {
             System.err.println("Impossible de se connecter au serveur : " + e.getMessage());
             return;
