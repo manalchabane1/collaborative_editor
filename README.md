@@ -33,3 +33,27 @@ Client connecté au serveur sur le port 1235 :
 
    Client connecté au serveur sur le port 1236 :   
 `java -Dport=1236 --module-path $(find ~/.gradle -name "javafx-*.jar" | grep linux | tr '\n' ':') --add-modules javafx.controls,javafx.fxml -cp build/classes/java/main:build/resources/main amu.editor.GUIClient`  
+
+## Lancement de premier script "Scenario_1.sh" : 
+* Donner les permessions :` chmod +x Scenario_1.sh `
+* Lancement de l'éxécution : `./Scenario_1.sh`   
+
+## Lancement de deuxieme script "Scenario_1.sh" :
+* Donner les permessions :` chmod +x Scenario_2.sh `
+* Lancement de l'éxécution : `./Scenario_2.sh` 
+
+## Lancement de troisieme script "Scenario_3.sh" :
+* Donner les permessions :` chmod +x Scenario_3.sh `
+* Lancement de l'éxécution : `./Scenario_3.sh`   
+
+## Lancement de quatrieme script "Scenario_4.sh" :
+* Donner les permessions :` chmod +x Scenario_4.sh `
+* Lancement de l'éxécution : `./Scenario_4.sh` 
+
+## Lancement de sinqieme script "Scenario_5.sh" :
+* Donner les permessions :` chmod +x Scenario_5.sh `
+* Lancement de l'éxécution : `./Scenario_5.sh`   
+
+## Lancement de sixieme script "Scenario_6.sh" :
+* Donner les permessions :` chmod +x Scenario_6.sh `
+* Lancement de l'éxécution : `./Scenario_6.sh` 
