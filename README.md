@@ -1,6 +1,6 @@
 ## Collaborative editor
 
-Projet applications réseaux L3 Informatique (AMU).
+Projet applications réseaux L3 Informatique(AMU).
 
 Ce projet implémente un éditeur de texte collaboratif basé sur une architecture client/serveur avec un serveur maître.
 
