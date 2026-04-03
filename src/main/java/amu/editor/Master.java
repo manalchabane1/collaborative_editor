@@ -4,6 +4,7 @@ public class Master {
 
     // Numéro de séquence pour ordonner les opérations
     private int sequenceNumber;
+    private long startTime = System.currentTimeMillis();
 
     public Master() {
         this.sequenceNumber = 0;
@@ -15,6 +16,19 @@ public class Master {
      * Applique l'opération localement, puis la diffuse à tous les pairs.
      */
     public synchronized void processOperation(String operation) {
+        long Temps = System.currentTimeMillis() - startTime;
+        // chaque 15s, le serveur mort pour 5s
+        // si le reste est inferieur a 5000 donc on dors
+        if(Temps % 15000 < 5000) {
+            try {
+                Thread.sleep(5000);
+            } catch(InterruptedException e) {}
+        }
+        // mort apres 3 minutes
+        if(Temps >= 180000) {
+            System.exit(0);
+        }
+
         sequenceNumber++;
 
         System.out.println("[MASTER] Opération #" + sequenceNumber + " : " + operation);
